@@ -1018,10 +1018,14 @@
 <script>
     const tg = window.Telegram?.WebApp;
     const ROOT_ID = 6291811673;
-    const ADMIN_KEY = new URLSearchParams(location.search).get("key") || "";
-    // Maxfiy kalitni manzil satridan (URL) olib tashlaymiz — brauzer tarixi va referer'da qolmasligi uchun.
-    // Kalit xotirada (ADMIN_KEY) saqlanib, so'rovlarga X-Admin-Key header orqali yuboriladi.
-    try { if (ADMIN_KEY && location.search.indexOf("key=") !== -1) history.replaceState(null, "", location.pathname); } catch (e) {}
+    const ADMIN_KEY = new URLSearchParams(location.search).get("key") || sessionStorage.getItem("_ak") || "";
+    // Maxfiy kalitni manzil satridan (URL) olib tashlaymiz — brauzer tarixi/referer/loglarda qolmasin.
+    // Kalit shu tab uchun sessionStorage'da saqlanadi (refresh ishlashi uchun) va so'rovlarga
+    // faqat X-Admin-Key header orqali yuboriladi. Tab yopilganda sessionStorage tozalanadi.
+    try {
+        if (ADMIN_KEY) sessionStorage.setItem("_ak", ADMIN_KEY);
+        if (location.search.indexOf("key=") !== -1) history.replaceState(null, "", location.pathname);
+    } catch (e) {}
     const API_BASE = "https://avtoemaktab.vercel.app/api/telegram";
 
     let teachersState = {};
