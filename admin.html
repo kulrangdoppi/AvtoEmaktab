@@ -2,6 +2,7 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AvtoEmaktab — Boshqaruv Markazi</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1017,7 +1018,14 @@
 <script>
     const tg = window.Telegram?.WebApp;
     const ROOT_ID = 6291811673;
-    const ADMIN_KEY = new URLSearchParams(location.search).get("key") || "";
+    const ADMIN_KEY = new URLSearchParams(location.search).get("key") || sessionStorage.getItem("_ak") || "";
+    // Maxfiy kalitni manzil satridan (URL) olib tashlaymiz — brauzer tarixi/referer/loglarda qolmasin.
+    // Kalit shu tab uchun sessionStorage'da saqlanadi (refresh ishlashi uchun) va so'rovlarga
+    // faqat X-Admin-Key header orqali yuboriladi. Tab yopilganda sessionStorage tozalanadi.
+    try {
+        if (ADMIN_KEY) sessionStorage.setItem("_ak", ADMIN_KEY);
+        if (location.search.indexOf("key=") !== -1) history.replaceState(null, "", location.pathname);
+    } catch (e) {}
     const API_BASE = "https://avtoemaktab.vercel.app/api/telegram";
 
     let teachersState = {};
@@ -1702,7 +1710,7 @@
     async function loadSchedule(silent = false) {
         try {
             const pat = getSavedPat();
-            const url = `${API_BASE}?action=get_schedule&root_id=${ROOT_ID}&key=${ADMIN_KEY}${pat ? `&pat=${encodeURIComponent(pat)}` : ''}`;
+            const url = `${API_BASE}?action=get_schedule&root_id=${ROOT_ID}`;
             const res = await fetch(url, { headers: getApiHeaders() });
             const data = await res.json();
             if (data.ok && data.schedule) {
@@ -1900,7 +1908,7 @@
 
         try {
             const pat = getSavedPat();
-            const url = `${API_BASE}?action=get_teachers&root_id=${ROOT_ID}&key=${ADMIN_KEY}${pat ? `&pat=${encodeURIComponent(pat)}` : ''}`;
+            const url = `${API_BASE}?action=get_teachers&root_id=${ROOT_ID}`;
             const res = await fetch(url, { headers: getApiHeaders() });
             const data = await res.json();
 
@@ -2147,7 +2155,7 @@
     async function loadStudents(silent = false) {
         try {
             const pat = getSavedPat();
-            const url = `${API_BASE}?action=get_students&root_id=${ROOT_ID}&key=${ADMIN_KEY}${pat ? `&pat=${encodeURIComponent(pat)}` : ''}`;
+            const url = `${API_BASE}?action=get_students&root_id=${ROOT_ID}`;
             const res = await fetch(url, { headers: getApiHeaders() });
             const data = await res.json();
             if (data.ok && data.students) {
