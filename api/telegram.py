@@ -4991,7 +4991,9 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         raw_client_ip = self.headers.get("x-forwarded-for", "").split(",")[0].strip() or self.client_address[0]
-        is_root = ("root_id=6291811673" in self.path or (ADMIN_API_KEY and f"key={ADMIN_API_KEY}" in self.path))
+        # Faqat MAXFIY admin kaliti (X-Admin-Key header yoki ?key=) root deb tan olinadi.
+        # Avvalgi "root_id=6291811673" (Telegram ID — maxfiy emas) chetlab o'tishi olib tashlandi.
+        is_root = is_admin_authorized(self)
 
         query_fp = ""
         if "device_fp=" in self.path:
