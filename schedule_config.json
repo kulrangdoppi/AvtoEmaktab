@@ -14,9 +14,9 @@
   "vacation_mode": {
     "enabled": true,
     "name": "2 - chorak ta'tili",
-    "start_date": "2026-12-28",
-    "end_date": "2027-01-10",
-    "resume_date": "11-yanvar",
+    "start_date": "2026-12-20",
+    "end_date": "2027-01-17",
+    "resume_date": "18-yanvar",
     "notifications": {
       "start_sent_at": null,
       "reminder_sent_at": null
